@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>UAV Insight DJI Cloud</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #f3f6f4; color: #17211b; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { display: flex; align-items: center; justify-content: center; padding: 22px; box-sizing: border-box; }
+    .panel { width: min(520px, 100%); background: #fff; border: 1px solid #dce4df; border-radius: 8px; padding: 24px; box-shadow: 0 10px 30px rgba(20, 34, 26, .08); }
+    h1 { margin: 0 0 10px; font-size: 22px; }
+    .ok { color: #18864b; }
+    .error { color: #b42318; }
+    .muted { color: #69716b; }
+    code { display: block; margin-top: 12px; padding: 10px 12px; background: #eef4f0; border-radius: 6px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1 id="title">正在配置 DJI Pilot 2 上云</h1>
+    <div id="status">正在检测 JSBridge……</div>
+    <code id="detail" style="display:none"></code>
+  </main>
+
+  <script>
+    const PILOT_CONFIG = {{ pilot_config_json|safe }};
+    const BRIDGE_WAIT_TIMEOUT_MS = 10000;
+    let liveConfigured = false;
+
+    function reportDiagnostic(event, payload) {
+      const body = JSON.stringify({ event: event, payload: payload || {} });
+      try {
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon(
+            "/recognition/api/dji-cloud/pilot-diagnostic/",
+            new Blob([body], { type: "application/json" })
+          );
+          return;
+        }
+      } catch (_) {}
+      try {
+        fetch("/recognition/api/dji-cloud/pilot-diagnostic/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: body,
+          keepalive: true
+        });
+      } catch (_) {}
+    }
+
+    function setStatus(title, message, ok) {
+      const titleNode = document.getElementById("title");
+      const statusNode = document.getElementById("status");
+      const detailNode = document.getElementById("detail");
+      titleNode.textContent = title;
+      titleNode.className = ok === false ? "error" : "ok";
+      statusNode.textContent = message || "";
+      if (detailNode) {
+        if (title && title.includes("错误")) {
+          detailNode.style.display = "block";
+          detailNode.textContent = message || "";
+        } else {
+          detailNode.style.display = "none";
+        }
+      }
+    }
+
+    function parseBridgeResult(raw) {
+      if (typeof raw !== "string") return raw;
+      try { return JSON.parse(raw); } catch (_) { return { code: -1, message: raw }; }
+    }
+
+    function callBridge(name, args) {
+      const bridge = window.djiBridge || null;
+      if (!bridge || typeof bridge[name] !== "function") {
+        return { code: -1, message: "JSBridge 接口不可用：" + name };
+      }
+      try {
+        const result = parseBridgeResult(bridge[name].apply(bridge, args || []));
+        reportDiagnostic(name, { args: args || [], result: result });
+        return result;
+      } catch (error) {
+        const result = { code: -1, message: error.message || String(error) };
+        reportDiagnostic(name, { args: args || [], result: result });
+        return result;
+      }
+    }
+
+    function configureLiveShare() {
+      if (liveConfigured) return;
+      if (!PILOT_CONFIG.pilot_push_url) {
+        setStatus("无法生成推流地址", "请使用电脑在遥控器热点里的 IP 打开本页面。", false);
+        return;
+      }
+      setStatus("正在写入直播地址", PILOT_CONFIG.pilot_push_url, true);
+      const configResult = callBridge("liveshareSetConfig", [
+        2,
+        JSON.stringify({ url: PILOT_CONFIG.pilot_push_url })
+      ]);
+      if (configResult && configResult.code !== 0) {
+        setStatus(
+          "直播地址写入失败",
+          configResult.message || "liveshareSetConfig 返回错误",
+          false
+        );
+        return;
+      }
+
+      const startResult = callBridge("liveshareStartLive", []);
+      liveConfigured = true;
+      if (startResult && startResult.code !== 0) {
+        setStatus(
+          "云平台已接入",
+          "直播地址已写入。请按遥控器返回键回飞行界面，再从 Pilot 2 直播入口手动开始；不要点击退出或 Log Out。",
+          true
+        );
+        return;
+      }
+      setStatus(
+        "云平台已接入",
+        "直播地址已写入并已请求开始直播。现在按遥控器返回键回飞行界面；不要点击退出或 Log Out。",
+        true
+      );
+    }
+
+    function loadPilotComponents() {
+      if (PILOT_CONFIG.api_host) {
+        const apiParam = JSON.stringify({
+          host: PILOT_CONFIG.api_host,
+          token: PILOT_CONFIG.api_token || ""
+        });
+        const apiResult = callBridge("platformLoadComponent", ["api", apiParam]);
+        if (apiResult && apiResult.code !== 0) {
+          setStatus("API 模块加载失败", apiResult.message || "platformLoadComponent(api) 返回错误", false);
+          return;
+        }
+      }
+
+      const thingParam = JSON.stringify({
+        host: PILOT_CONFIG.mqtt_host,
+        username: PILOT_CONFIG.mqtt_username,
+        password: PILOT_CONFIG.mqtt_password,
+        connectCallback: "onThingConnect"
+      });
+      const thingResult = callBridge("platformLoadComponent", ["thing", thingParam]);
+      if (thingResult && thingResult.code !== 0) {
+        setStatus("MQTT 模块加载失败", thingResult.message || "platformLoadComponent(thing) 返回错误", false);
+        return;
+      }
+
+      const liveParam = JSON.stringify({
+        videoPublishType: "video-demand-aux-manual",
+        statusCallback: "onLiveStatus"
+      });
+      const liveResult = callBridge("platformLoadComponent", ["liveshare", liveParam]);
+      if (liveResult && liveResult.code !== 0) {
+        setStatus("直播模块加载失败", liveResult.message || "platformLoadComponent(liveshare) 返回错误", false);
+        return;
+      }
+      setStatus("DJI Pilot 2 上云配置完成", "MQTT 与直播模块已加载，正在写入推流地址……", true);
+      setTimeout(configureLiveShare, 500);
+    }
+
+    function detectBridge(deadline) {
+      if (window.djiBridge) {
+        init();
+        return;
+      }
+      if (Date.now() >= deadline) {
+        setStatus(
+          "未检测到 DJI Pilot 2",
+          "请确认本页面是在 DJI Pilot 2 的“云服务 -> 开放平台”里打开，而不是系统浏览器或普通 WebView。",
+          false
+        );
+        return;
+      }
+      setTimeout(function () { detectBridge(deadline); }, 300);
+    }
+
+    function init() {
+      reportDiagnostic("page_init", {
+        userAgent: navigator.userAgent,
+        href: location.href,
+        config: {
+          api_host: PILOT_CONFIG.api_host,
+          mqtt_host: PILOT_CONFIG.mqtt_host,
+          workspace_id: PILOT_CONFIG.workspace_id,
+          pilot_push_url: PILOT_CONFIG.pilot_push_url
+        }
+      });
+      if (!PILOT_CONFIG.app_id || !PILOT_CONFIG.app_key || !PILOT_CONFIG.app_license) {
+        setStatus("缺少 DJI Cloud API 配置", "请先在电脑端运行“配置DJI云平台.cmd”，填写 App ID、App Key 和 App License。", false);
+        return;
+      }
+      if (!PILOT_CONFIG.mqtt_host) {
+        setStatus("无法确定 MQTT 地址", "请确认电脑端服务已经启动，并已连接到遥控器热点。", false);
+        return;
+      }
+
+      const verified = callBridge("platformIsVerified", []);
+      const alreadyVerified = verified && verified.code === 0 && verified.data === true;
+      if (!alreadyVerified) {
+        const verifyResult = callBridge("platformVerifyLicense", [
+          PILOT_CONFIG.app_id,
+          PILOT_CONFIG.app_key,
+          PILOT_CONFIG.app_license
+        ]);
+        if (verifyResult && verifyResult.code !== 0) {
+          setStatus("DJI License 校验失败", verifyResult.message || "App ID / App Key / App License 不正确", false);
+          return;
+        }
+      }
+
+      callBridge("platformSetInformation", [
+        PILOT_CONFIG.platform_name,
+        PILOT_CONFIG.platform_name,
+        PILOT_CONFIG.platform_desc
+      ]);
+      if (PILOT_CONFIG.workspace_id) {
+        callBridge("platformSetWorkspaceId", [PILOT_CONFIG.workspace_id]);
+      }
+      loadPilotComponents();
+    }
+
+    window.onThingConnect = function (result) {
+      const parsed = typeof result === "string" ? parseBridgeResult(result) : result;
+      reportDiagnostic("onThingConnect", parsed);
+      const connected = !!(parsed && parsed.code === 0);
+      if (connected) {
+        setStatus("MQTT 已连接", "DJI Pilot 2 已连接到电脑端 MQTT Broker。", true);
+        configureLiveShare();
+      }
+    };
+
+    window.onLiveStatus = function (result) {
+      const parsed = typeof result === "string" ? parseBridgeResult(result) : result;
+      reportDiagnostic("onLiveStatus", parsed);
+      if (parsed && parsed.type !== undefined && parsed.status !== undefined) {
+        setStatus("直播状态已更新", "type=" + parsed.type + ", status=" + parsed.status, true);
+      }
+    };
+
+    window.onBackClick = function () {
+      reportDiagnostic("onBackClick", { liveConfigured: liveConfigured });
+      return false;
+    };
+
+    window.addEventListener("pagehide", function () {
+      reportDiagnostic("pagehide", { liveConfigured: liveConfigured });
+    });
+
+    window.addEventListener("beforeunload", function () {
+      reportDiagnostic("beforeunload", { liveConfigured: liveConfigured });
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+      setStatus("正在检测 JSBridge", "正在等待 DJI Pilot 2 注入开放平台接口……");
+      detectBridge(Date.now() + BRIDGE_WAIT_TIMEOUT_MS);
+    });
+  </script>
+</body>
+</html>

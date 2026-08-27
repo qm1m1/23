@@ -1,0 +1,23 @@
+# Django Web 框架
+django
+channels
+daphne
+paho-mqtt>=2.1,<3
+
+# 原核心依赖
+ultralytics
+opencv-python
+numpy
+pyyaml
+pillow
+torch
+torchvision
+tqdm
+
+# 本地 OCR（RapidOCR，基于 onnxruntime）
+rapidocr
+onnxruntime
+hyperlpr3
+
+# DeepSeek 大语言模型（OpenAI 兼容格式）
+openai

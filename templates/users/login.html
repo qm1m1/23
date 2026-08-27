@@ -1,0 +1,12 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录 · UAV Insight</title><link rel="stylesheet" href="{% static 'uav-auth.css' %}"></head>
+<body>
+  <aside class="auth-context">
+    <a class="brand" href="{% url 'users:login' %}"><span class="brand-mark">UI</span><span><strong>UAV Insight</strong><small>智能视觉任务台</small></span></a>
+    <div class="context-copy"><h1>看清画面，理解现场</h1><p>在一个工作台内完成航拍图片、视频、实时相机与无人机图传分析，让检测结果以可执行的方式呈现。</p></div>
+    <div class="context-stats"><span><b>多源输入</b>图片与视频</span><span><b>实时反馈</b>目标与字幕</span><span><b>会话归档</b>检索与导出</span></div>
+  </aside>
+  <main class="auth-main"><section class="auth-panel"><h2>登录任务台</h2><p class="intro">使用你的账户继续视觉分析任务</p>{% if error %}<div class="error">{{ error }}</div>{% endif %}<form method="post">{% csrf_token %}<label class="field">用户名<input type="text" name="username" autocomplete="username" value="{{ request.POST.username|default:'' }}" required autofocus></label><label class="field">密码<input type="password" name="password" autocomplete="current-password" required></label><button class="submit" type="submit">登录</button></form><p class="switch-page">还没有账户？<a href="{% url 'users:register' %}">创建账户</a></p></section></main>
+</body></html>

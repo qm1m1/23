@@ -1,0 +1,204 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>视觉任务台 · UAV Insight</title>
+  <link rel="stylesheet" href="{% static 'uav-workbench.css' %}?v=20260903-2">
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5 3V8l-5 3"/><rect width="13" height="14" x="3" y="5" rx="2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4 16 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l1.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-radio" viewBox="0 0 24 24"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4m8.4 0a6 6 0 0 1 0 8.4m2.9-11.3a10 10 0 0 1 0 14.2"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.1-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.1.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.1.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.1-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.1.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.1-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.1-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.1.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m13-7-4-4-4 4m4-4v12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m5 3 14 9-14 9z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect width="14" height="14" x="5" y="5" rx="1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m6-6v6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m3-5 4 4 4-4m-4 4V3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3-1.7 4.3L6 9l4.3 1.7L12 15l1.7-4.3L18 9l-4.3-1.7zM5 16l-.8 2.2L2 19l2.2.8L5 22l.8-2.2L8 19l-2.2-.8z"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.6a10.5 10.5 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0M2 9.2a15 15 0 0 1 20 0"/><circle cx="12" cy="20" r="1"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#rtmp" data-view-link="rtmp" aria-label="UAV Insight 首页">
+        <span class="brand-mark">UI</span>
+        <span><strong>UAV Insight</strong><small>智能视觉任务台</small></span>
+      </a>
+      <nav class="primary-nav" aria-label="任务类型">
+        <button class="nav-item active" data-view-link="rtmp"><svg><use href="#i-radio"/></svg><span>无人机直播</span></button>
+        <button class="nav-item" data-view-link="history"><svg><use href="#i-history"/></svg><span>历史记录</span></button>
+        <div class="more-nav">
+          <button class="more-trigger" id="moreTrigger" aria-label="更多功能" aria-expanded="false" title="更多功能">•••</button>
+          <div class="more-menu hidden" id="moreMenu">
+            <button data-view-link="image"><svg><use href="#i-image"/></svg>图片识别</button>
+            <button data-view-link="video"><svg><use href="#i-video"/></svg>视频识别</button>
+            <button data-view-link="camera"><svg><use href="#i-camera"/></svg>实时识别</button>
+          </div>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="avatar">{{ request.user.username|first|upper }}</span>
+        <span class="user-meta"><strong>{{ request.user.username }}</strong><a href="{% url 'users:logout' %}">退出登录</a></span>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div><h1 id="pageTitle">无人机直播</h1><p id="pageDescription"></p></div>
+        <div class="top-actions">
+          <button class="binding-code" id="bindingCode" data-code="{{ server_identity.pairing_code }}" title="新遥控器首次配对时输入此码；点击复制">绑定码 {{ server_identity.pairing_code }}</button>
+          <button class="button ghost hotspot-button" id="connectHotspot"><svg><use href="#i-wifi"/></svg><span>连接遥控器热点</span></button>
+          <button class="lan-ip" id="computerIp" title="接收端网络状态">接收端网络：检测中</button>
+          <span class="health" id="systemHealth"><i></i>系统就绪</span>
+          <span class="health device-health offline" id="deviceHealth" title="等待安卓遥控器连接"><i></i><span>遥控器未连接</span></span>
+          <button class="icon-button" id="openConfig" title="API 配置" aria-label="打开 API 配置"><svg><use href="#i-settings"/></svg></button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="view" data-view="image">
+          <div class="workspace-grid">
+            <div class="work-area">
+              <div class="section-toolbar"><div><strong>图像画布</strong><span id="imageFileMeta">尚未选择文件</span></div><button class="button ghost hidden" id="imageReset">重新选择</button></div>
+              <div class="media-stage empty" id="imageStage">
+                <label class="drop-zone" id="imageDrop" for="imageInput">
+                  <svg><use href="#i-upload"/></svg><strong>选择或拖入图片</strong><span>支持 JPG、PNG、WEBP，系统会自动适配大图</span>
+                </label>
+                <input class="sr-only" id="imageInput" type="file" accept="image/*">
+                <img id="imagePreview" alt="待分析图片">
+                <div class="stage-loading hidden" id="imageLoading"><span class="spinner"></span><strong>正在分析图像</strong><small>目标检测、OCR 与语义理解并行处理</small></div>
+              </div>
+              <div class="action-bar"><button class="button primary" id="imageRun" disabled><svg><use href="#i-spark"/></svg>开始分析</button><span class="action-hint">分析结果会自动保存为一条历史会话</span></div>
+            </div>
+            <aside class="inspector">
+              <div class="inspector-head"><strong>分析结果</strong><span class="status-badge neutral" id="imageStatus">待开始</span></div>
+              <section class="result-section"><h2>场景结论</h2><p class="result-copy muted" id="imageSummary">完成分析后，这里会给出可读的场景判断。</p></section>
+              <section class="result-section"><h2>检测目标 <span id="imageObjectCount">0</span></h2><div class="object-list empty-copy" id="imageObjects">尚无目标</div></section>
+              <section class="result-section"><h2>画面文字</h2><p class="ocr-copy muted" id="imageOcr">尚无文字</p></section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" data-view="video">
+          <div class="workspace-grid">
+            <div class="work-area">
+              <div class="section-toolbar"><div><strong>视频工作区</strong><span id="videoFileMeta">上传后按关键帧持续分析</span></div><button class="button ghost hidden" id="videoReset">重新选择</button></div>
+              <div class="media-stage empty" id="videoStage">
+                <label class="drop-zone" id="videoDrop" for="videoInput"><svg><use href="#i-upload"/></svg><strong>选择或拖入视频</strong><span>支持 MP4、MOV、AVI、MKV</span></label>
+                <input class="sr-only" id="videoInput" type="file" accept="video/*">
+                <img id="videoFrame" alt="视频分析关键帧">
+                <div class="stage-loading hidden" id="videoLoading"><span class="spinner"></span><strong id="videoLoadingText">准备视频分析</strong><small id="videoLoadingSub">首次加载模型可能需要一些时间</small></div>
+              </div>
+              <div class="progress-row hidden" id="videoProgressRow"><div class="progress-track"><span id="videoProgress"></span></div><b id="videoProgressText">0%</b></div>
+              <div class="action-bar"><button class="button primary" id="videoRun" disabled><svg><use href="#i-play"/></svg>分析视频</button><span class="action-hint">处理过程可见，结束后聚合为一条记录</span></div>
+            </div>
+            <aside class="inspector">
+              <div class="inspector-head"><strong>实时结果</strong><span class="status-badge neutral" id="videoStatus">待开始</span></div>
+              <section class="result-section"><h2>阶段总结</h2><p class="result-copy muted" id="videoSummary">语义结论会随视频内容持续更新。</p></section>
+              <section class="result-section"><h2>当前目标 <span id="videoObjectCount">0</span></h2><div class="object-list empty-copy" id="videoObjects">尚无目标</div></section>
+              <section class="result-section"><h2>当前字幕</h2><p class="ocr-copy muted" id="videoOcr">尚无文字</p></section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" data-view="camera">
+          <div class="workspace-grid live-layout">
+            <div class="work-area">
+              <div class="section-toolbar"><div><strong>实时相机</strong><span id="cameraConnection">设备未连接</span></div><button class="button ghost" data-settings-toggle="camera"><svg><use href="#i-sliders"/></svg>参数</button></div>
+              <div class="media-stage live-stage" id="cameraStage">
+                <video id="cameraVideo" autoplay muted playsinline></video><canvas id="cameraOverlay"></canvas>
+                <div class="stage-placeholder" id="cameraPlaceholder"><svg><use href="#i-camera"/></svg><strong>相机尚未启动</strong><span>浏览器将请求摄像头权限</span></div>
+                <div class="live-indicator hidden" id="cameraLive"><i></i>LIVE</div>
+                <div class="subtitle-overlay hidden" id="cameraSubtitle"></div>
+              </div>
+              <div class="action-bar"><button class="button primary" id="cameraStart"><svg><use href="#i-play"/></svg>启动相机</button><button class="button danger hidden" id="cameraStop"><svg><use href="#i-stop"/></svg>停止</button><button class="button ghost" id="cameraSummarize" disabled><svg><use href="#i-spark"/></svg>立即总结</button><span class="metric-inline">处理延迟 <b id="cameraLatency">--</b></span></div>
+              <div class="settings-panel hidden" id="cameraSettings"></div>
+            </div>
+            <aside class="inspector live-inspector" id="cameraInspector"></aside>
+          </div>
+        </section>
+
+        <section class="view active" data-view="rtmp">
+          <div class="stream-connect-card">
+            <div class="stream-auto-row">
+              <button class="button primary stream-connect-button" id="rtmpStart"><svg><use href="#i-play"/></svg><span>一键连接图传</span></button>
+              <button class="button danger hidden" id="rtmpStop"><svg><use href="#i-stop"/></svg>断开</button>
+              <span class="stream-auto-hint" id="rtmpAutoHint">系统会自动写入 Pilot 2 推流地址，无需填写 IP</span>
+              <button class="button ghost hidden" id="rtmpManualToggle">自动连接失败？手动设置</button>
+            </div>
+            <div class="stream-manual-panel hidden" id="rtmpManualPanel">
+              <div class="manual-guide">
+                <strong>按下面两步操作</strong>
+                <span>① 自动写入失败时，再把这个地址填入 DJI Pilot 2 的“自定义直播”</span>
+                <div class="stream-address-copy"><code id="pilotPushAddress">正在生成地址…</code><button class="button ghost" id="copyPilotPushAddress">复制地址</button></div>
+                <span>② 如果 Pilot 2 里已经使用了别的地址，把它粘贴到下面</span>
+              </div>
+              <div class="manual-stream-form">
+                <input id="rtmpUrl" type="text" inputmode="url" autocomplete="off" aria-label="手动直播地址" placeholder="可粘贴完整地址，也可以只输入接收设备 IP">
+                <button class="button primary" id="rtmpManualStart">使用这个地址重试</button>
+                <button class="button ghost" id="rtmpManualCancel">收起</button>
+              </div>
+            </div>
+          </div>
+          <div class="workspace-grid live-layout">
+            <div class="work-area">
+              <div class="section-toolbar"><div><strong>无人机图传</strong><span id="rtmpConnection">等待流地址</span></div><button class="button ghost" data-settings-toggle="rtmp"><svg><use href="#i-sliders"/></svg>参数</button></div>
+              <div class="media-stage live-stage" id="rtmpStage"><video id="rtmpVideo" autoplay muted playsinline></video><canvas id="rtmpOverlay"></canvas><div class="stage-placeholder" id="rtmpPlaceholder"><svg><use href="#i-radio"/></svg><strong>尚未连接图传</strong><span>点击“一键连接图传”即可自动开始</span></div><div class="live-indicator hidden" id="rtmpLive"><i></i>LIVE</div><div class="subtitle-overlay hidden" id="rtmpSubtitle"></div></div>
+              <div class="latency-strip"><span><em id="rtmpLatencyLabel">延迟范围</em><strong id="rtmpE2e">--</strong></span><span><em>推理处理</em><strong id="rtmpService">--</strong></span><span><em>网络 RTT</em><strong id="rtmpRtt">--</strong></span><small id="rtmpLatencyHint">连接后将自动判断时间戳能力</small></div>
+              <div class="action-bar"><button class="button ghost" id="rtmpSummarize" disabled><svg><use href="#i-spark"/></svg>立即总结</button></div>
+              <div class="settings-panel hidden" id="rtmpSettings"></div>
+            </div>
+            <aside class="inspector live-inspector" id="rtmpInspector"></aside>
+          </div>
+        </section>
+
+        <section class="view" data-view="history">
+          <div class="history-toolbar">
+            <div class="search-box"><svg><use href="#i-search"/></svg><input id="historySearch" type="search" placeholder="搜索名称、目标、文字或结论"></div>
+            <div class="segmented" id="historyFilters"><button class="active" data-source="">全部</button><button data-source="image">图片</button><button data-source="video">视频</button><button data-source="camera">相机</button><button data-source="rtmp">直播</button></div>
+            <label class="history-retention" title="到期后自动删除视频文件，识别文字结果仍会保留"><span>视频保留</span><select id="historyRetention"><option value="1">1 天</option><option value="3">3 天</option><option value="7">7 天</option><option value="14">14 天</option><option value="30">30 天</option><option value="60">60 天</option><option value="90">90 天</option><option value="180">180 天</option><option value="365">1 年</option><option value="0">永久</option></select></label>
+            <a class="button ghost" id="historyExport" href="/recognition/api/history/export/"><svg><use href="#i-download"/></svg>导出</a>
+            <button class="icon-button danger-icon" id="historyClear" title="清空当前筛选记录" aria-label="清空历史"><svg><use href="#i-trash"/></svg></button>
+          </div>
+          <div class="history-summary"><span><b id="historyTotal">0</b> 条识别会话</span><span id="historyRange">按更新时间排序</span></div>
+          <div class="history-table-wrap"><table class="history-table"><thead><tr><th>会话</th><th>来源</th><th>结果摘要</th><th>更新时间</th><th></th></tr></thead><tbody id="historyBody"></tbody></table><div class="history-empty hidden" id="historyEmpty"><svg><use href="#i-history"/></svg><strong>暂无匹配的历史记录</strong><span>完成一次识别后，会话会自动出现在这里</span></div></div>
+          <div class="pagination"><button class="button ghost" id="historyPrev" disabled>上一页</button><span id="historyPage">第 1 页</span><button class="button ghost" id="historyNext" disabled>下一页</button></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer" id="configDrawer" aria-hidden="true">
+    <div class="drawer-head"><div><h2>模型服务</h2><p>配置、验证并管理 OpenAI 兼容连接</p></div><button class="icon-button" data-drawer-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+    <div class="drawer-body">
+      <div class="config-status" id="configStatus"><i></i><span><strong>正在读取配置</strong><small>请稍候</small></span></div>
+      <div class="form-section"><h3>连接信息</h3><div class="form-grid"><label class="field-label">连接名称<input id="configName" type="text" maxlength="80" placeholder="生产语义服务"></label><label class="field-label">服务商<select id="configProvider"></select></label></div><label class="field-label">API Key<div class="password-field"><input id="configKey" type="password" autocomplete="new-password" placeholder="保留空白则继续使用已保存密钥"><button type="button" id="toggleConfigKey">显示</button></div><small id="configKeyHint">密钥只保存在服务器本机</small></label><label class="field-label">Base URL<input id="configBaseUrl" type="url" spellcheck="false" placeholder="https://api.example.com/v1"></label><label class="field-label">模型 ID<div class="model-field"><input id="configModel" type="text" list="configModelOptions" spellcheck="false" placeholder="输入模型 ID"><button class="button ghost" type="button" id="configFetchModels">获取模型</button></div><datalist id="configModelOptions"></datalist><small id="configModelsHint">可手动输入，或从服务商接口读取可用模型</small></label></div>
+      <details class="config-advanced"><summary>请求与生成参数 <span>高级</span></summary><div class="form-grid"><label class="field-label">请求超时（秒）<input id="configTimeout" type="number" min="1" max="120" step="1"></label><label class="field-label">失败重试<input id="configRetries" type="number" min="0" max="5" step="1"></label><label class="field-label">Temperature<input id="configTemperature" type="number" min="0" max="2" step="0.1"></label><label class="field-label">Top P<input id="configTopP" type="number" min="0" max="1" step="0.05"></label><label class="field-label">输出 Token<input id="configMaxTokens" type="number" min="1" max="32768"></label><label class="field-label">输入 Token<input id="configMaxInput" type="number" min="0" max="1000000"></label></div><label class="field-label">Organization ID（可选）<input id="configOrganization" type="text" maxlength="200" placeholder="仅 OpenAI 组织账户需要"></label></details>
+      <div class="connection-test-result" id="configTestResult"><span>尚未验证当前配置</span><small>测试会使用输入框中的草稿，不需要先保存</small></div>
+      <div class="config-note">环境变量中的密钥优先级高于本地配置。连接测试会发送一条最多 4 Token 的请求，可能产生极少量费用。</div>
+    </div>
+    <div class="drawer-actions"><button class="button danger-link" id="configClearKey">移除密钥</button><span></span><button class="button ghost" id="configTest">测试连接</button><button class="button primary" id="configSave">保存配置</button></div>
+  </aside>
+
+  <aside class="drawer detail-drawer" id="historyDrawer" aria-hidden="true"><div class="drawer-head"><div><h2 id="historyDetailTitle">历史详情</h2><p id="historyDetailMeta"></p></div><button class="icon-button" data-drawer-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div><div class="drawer-body" id="historyDetailBody"></div><div class="drawer-actions"><button class="button danger-link" id="historyDetailDelete"><svg><use href="#i-trash"/></svg>删除此会话</button></div></aside>
+  <aside class="drawer" id="hotspotDrawer" aria-hidden="true">
+    <div class="drawer-head"><div><h2>遥控器热点</h2><p>首次保存凭据，以后点击顶部按钮即可连接</p></div><button class="icon-button" data-drawer-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+    <div class="drawer-body"><div class="config-status warning" id="hotspotStatus"><i></i><span><strong>使用系统热点配置</strong><small>开启遥控器热点后即可一键连接</small></span></div><div class="form-section"><h3>热点凭据</h3><label class="field-label">热点名称（SSID）<input id="hotspotSsid" type="text" autocomplete="off" value="DJI RC Pro Enterprise"></label><label class="field-label">热点密码<input id="hotspotPassword" type="password" autocomplete="new-password" value="88888888"></label></div></div>
+    <div class="drawer-actions"><span></span><button class="button primary" id="saveAndConnectHotspot"><svg><use href="#i-wifi"/></svg>保存并连接</button></div>
+  </aside>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+  <script src="{% static 'js/flv.min.js' %}"></script>
+  <script src="{% static 'js/uav-workbench.js' %}?v=20260903-2"></script>
+</body>
+</html>

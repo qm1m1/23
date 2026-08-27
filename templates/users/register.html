@@ -1,0 +1,12 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>创建账户 · UAV Insight</title><link rel="stylesheet" href="{% static 'uav-auth.css' %}"></head>
+<body>
+  <aside class="auth-context">
+    <a class="brand" href="{% url 'users:login' %}"><span class="brand-mark">UI</span><span><strong>UAV Insight</strong><small>智能视觉任务台</small></span></a>
+    <div class="context-copy"><h1>建立你的视觉资料库</h1><p>每次识别都会按任务会话自动归档，目标、文字和语义结论可随时检索、查看与导出。</p></div>
+    <div class="context-stats"><span><b>账户隔离</b>记录独立保存</span><span><b>自动归档</b>无需手动整理</span><span><b>简洁工作流</b>选择即开始</span></div>
+  </aside>
+  <main class="auth-main"><section class="auth-panel"><h2>创建账户</h2><p class="intro">完成注册后将直接进入视觉任务台</p>{% if error %}<div class="error">{{ error }}</div>{% endif %}<form method="post">{% csrf_token %}<label class="field">用户名<input type="text" name="username" autocomplete="username" value="{{ request.POST.username|default:'' }}" maxlength="150" required autofocus><small>可使用字母、数字和 @ . + - _</small></label><label class="field">密码<input type="password" name="password" autocomplete="new-password" required><small>请避免常见密码，并至少使用 8 个字符</small></label><label class="field">确认密码<input type="password" name="password2" autocomplete="new-password" required></label><button class="submit" type="submit">创建账户</button></form><p class="switch-page">已有账户？<a href="{% url 'users:login' %}">返回登录</a></p></section></main>
+</body></html>

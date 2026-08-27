@@ -1,0 +1,17 @@
+{
+  "mqtt_host": "127.0.0.1",
+  "mqtt_port": 1883,
+  "mqtt_client_id": "uav-insight-server",
+  "mqtt_username": "",
+  "mqtt_password": "",
+  "mqtt_tls": false,
+  "gateway_sn": "",
+  "video_id": "",
+  "video_quality": 2,
+  "app_id": "",
+  "app_key": "",
+  "app_license": "",
+  "workspace_id": "",
+  "platform_name": "UAV Insight",
+  "platform_desc": "Local UAV semantic detection service"
+}

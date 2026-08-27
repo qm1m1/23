@@ -1,0 +1,86 @@
+# 密钥配置文件（含 API Key，切勿提交）
+api_config.json
+dji_cloud_config.json
+server_identity.json
+
+# HTTPS 证书（含私钥，切勿提交）
+certs/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# 上传与临时文件
+data/uploads/
+data/outputs/
+outputs/
+data_runtime/
+.tmp/
+.cache/
+.uav-insight.pid
+
+# 模型权重（体积大）
+*.pt
+*.onnx
+*.pth
+*.part
+models/hyperlpr3/
+
+# 运行产物
+runs/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Django 生成文件
+db.sqlite3
+*.log
+media/
+
+# pip 下载缓存
+.pip_cache/
+
+# 本地杂物（OBS 虚拟摄像头残留等）
+新建文件夹/
+.dbg/
+*.env
+!.env.example
+
+# MediaMTX 流媒体服务器（二进制体积大，需自行下载；运行日志自动生成）
+streaming/mediamtx/mediamtx.exe
+streaming/mediamtx/mediamtx.log
+streaming/mediamtx/auto.crt
+streaming/mediamtx/auto.key
+
+# Mosquitto 二进制与运行日志（首次初始化自动安装）
+streaming/mosquitto/mosquitto.exe
+streaming/mosquitto/mosquitto.log
+
+# 操作系统生成文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Android companion build output and local SDK path
+.gradle-project-cache/
+android-companion/.gradle/
+android-companion/local.properties
+android-companion/**/build/
+build/
+*.apk
+*.aab
+
+# Windows shortcuts are machine-local artifacts
+*.lnk

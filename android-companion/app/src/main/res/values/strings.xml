@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UAV Insight</string>
+    <string name="hotspot_accessibility_description">仅在点击一键开始作业后，自动开启遥控器预设的固定系统热点。</string>
+</resources>

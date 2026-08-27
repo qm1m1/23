@@ -1,0 +1,31 @@
+# UAV AI System Configuration
+
+# 模型配置
+model:
+  path: models/yolo11s.pt
+
+
+# 检测参数
+detect:
+  imgsz: 640
+  conf: 0.15
+  iou: 0.5
+
+
+# 输入
+input:
+  source: data/videos/test.mp4
+
+
+# 输出
+output:
+  save_path: data/outputs/
+
+
+# 设备
+device:
+  gpu: 0
+
+# 说明：DeepSeek API Key 不再写死在本文件，
+#       请在网页「API 配置」界面填写（保存到 api_config.json），
+#       或设置环境变量 DEEPSEEK_API_KEY。
